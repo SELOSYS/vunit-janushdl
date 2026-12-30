@@ -36,9 +36,9 @@ JanusHDL keeps no libraries on disk. So the interface doesn't compile file by fi
 
 - **Compile:** it writes the whole project, in compile order, to one `-f` file list with `library` lines. It then runs `jhdl --analyze-only` once, with `--cache` pointing to an analysis cache under the output path. This step always runs, even when VUnit sees no changed files: jhdl reloads an up-to-date cache in milliseconds, so jhdl alone decides whether the cache is stale.
 - **Simulate:** each test runs `jhdl` with the same file list, cache and analysis flags, plus `--top lib.entity`, `-g` generics and `--stop-level`/`--exit-level` set to `vhdl_assert_stop_level`. Test runs only read the cache, so parallel tests can share it.
+- **`--gui`:** runs each test in JanusHDL's window, as `jhdlw --jhdl` with the test's command line (JanusHDL 0.18.0 or later): the waves show as they are recorded, and the transcript is in the window's terminal. The window stays open: **Restart** (or **Run**, once the run has ended) runs the test again, analyzing the files changed since first and keeping the signals shown. VUnit takes the result of the window's last run when the window is closed.
 - **`--elaborate`:** adds `--elaborate-only`: each test bench is analyzed and elaborated, and not run.
 - **`--keep-compiling`:** when the analysis fails, each test runs with `--keep-going`: a test bench that does not depend on the units in error still runs, and its result comes from VUnit's results file (the exit code reports the failed analysis).
-- **`--gui`:** records `--wave` and opens the result in `jhdlw`.
 - **Options:** `janushdl.a_flags` (compile) and `janushdl.sim_flags` (sim).
 
 ### Mixed languages, standards and flags
@@ -68,3 +68,4 @@ The first version (JanusHDL 0.7.0, Linux x86-64):
 
 - All `vunit/vhdl/*/run.py` suites except `python` pass: 1323 of 1323 (check, com, data_types, dictionary, logging, path, random, run, string_ops, verification_components).
 - The analysis cache's SHA-256 is unchanged after a `-p 8` run of the `check` suite, and again after touching a source file, so test runs never rewrite the cache.
+- jhdl 0.7.0 ignores the status argument of `std.env.stop(1)`/`finish(1)` (it exits 0). VUnit still reports failures correctly from its results file.

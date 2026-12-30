@@ -270,16 +270,12 @@ class JanusHDLInterface(SimulatorInterface):  # pylint: disable=abstract-method,
         if config.sim_options.get("disable_ieee_warnings", False):
             cmd += ["--ieee-warnings", "off"]
 
-        if elaborate_only:
-            cmd += ["--elaborate-only"]
-
-        wave_file = Path(output_path) / self.name / f"{config.entity_name}.jhw"
-        gui = self._gui and not elaborate_only
-        if gui:
-            makedirs(wave_file.parent, exist_ok=True)
-            cmd += ["--wave", str(wave_file)]
-
         cmd += config.sim_options.get("janushdl.sim_flags", [])
+
+        if self._gui:
+            # The test runs in JanusHDL's window, which shows its waves and transcript as it runs and stays open:
+            # Restart runs it again, after analyzing the files changed since
+            cmd = [str(Path(self._prefix) / "jhdlw"), "--jhdl"] + cmd[1:]
 
         print(subprocess.list2cmdline(cmd))
         status = True
@@ -288,8 +284,5 @@ class JanusHDLInterface(SimulatorInterface):  # pylint: disable=abstract-method,
             proc.consume_output()
         except Process.NonZeroExitCode:
             status = False
-
-        if gui:
-            subprocess.call([str(Path(self._prefix) / "jhdlw"), str(wave_file)])
 
         return status
